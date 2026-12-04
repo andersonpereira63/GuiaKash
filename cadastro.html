@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GuiaKash — Criar Conta</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="responsive.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#06141B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <button id="themeToggle" class="theme-btn" title="Alternar Tema">
+        <i data-lucide="sun" id="themeIcon"></i>
+    </button>
+
+    <main class="login-wrapper">
+        <div class="login-card">
+            
+            <header class="login-header animate-stagger-1">
+                <div class="logo-badge">
+                    <i data-lucide="user-plus"></i>
+                </div>
+                <h1>Criar Conta</h1>
+                <p>Comece a organizar suas finanças hoje</p>
+            </header>
+
+            <form id="registerForm" class="login-form">
+                <div class="input-group animate-stagger-2">
+                    <label for="regNome">Nome completo</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="regNome" placeholder="Como quer ser chamado?" required>
+                    </div>
+                </div>
+
+                <div class="input-group animate-stagger-2">
+                    <label for="regEmail">E-mail</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="regEmail" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+
+                <div class="input-group animate-stagger-3">
+                    <label for="regSenha">Criar senha</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="regSenha" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                        <button type="button" class="eye-btn" data-target="regSenha" title="Mostrar/Ocultar senha">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group animate-stagger-3">
+                    <label for="regConfirmaSenha">Repetir senha</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="regConfirmaSenha" placeholder="Repita sua senha" minlength="6" required>
+                        <button type="button" class="eye-btn" data-target="regConfirmaSenha" title="Mostrar/Ocultar senha">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit animate-stagger-4">
+                    <span class="btn-text">Finalizar Cadastro</span>
+                    <i data-lucide="check" class="btn-icon"></i>
+                    <div class="btn-shine"></div>
+                </button>
+            </form>
+
+            <footer class="login-footer animate-stagger-4">
+                <p>Já possui uma conta? <a href="index.html">Fazer login</a></p>
+            </footer>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        lucide.createIcons();
+
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function aplicarTema(tema) {
+            document.documentElement.setAttribute('data-theme', tema);
+            localStorage.setItem('kash_theme', tema);
+            themeIcon.setAttribute('data-lucide', tema === 'dark' ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            aplicarTema(localStorage.getItem('kash_theme') || 'dark');
+        });
+
+        themeToggle.addEventListener('click', () => {
+            const atual = document.documentElement.getAttribute('data-theme');
+            aplicarTema(atual === 'dark' ? 'light' : 'dark');
+        });
+
+        document.querySelectorAll('.eye-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.getAttribute('data-target'));
+                const isPass = input.type === 'password';
+                input.type = isPass ? 'text' : 'password';
+                btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}"></i>`;
+                lucide.createIcons();
+            });
+        });
+
+        function setLoading(button, isLoading, text) {
+            if (!button) return;
+            if (isLoading) {
+                button.disabled = true;
+                button.dataset.originalText = button.innerHTML;
+                button.innerHTML = `<span class="spinner"></span> ${text}`;
+            } else {
+                button.disabled = false;
+                button.innerHTML = button.dataset.originalText || text;
+            }
+        }
+
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = mensagem;
+            toast.classList.remove('hidden');
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nome = document.getElementById('regNome').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const senha = document.getElementById('regSenha').value;
+            const confirma = document.getElementById('regConfirmaSenha').value;
+
+            if (!nome || !email || senha.length < 6) {
+                mostrarToast('Preencha nome, e-mail e senha com pelo menos 6 caracteres.');
+                return;
+            }
+
+            if (senha !== confirma) {
+                mostrarToast('As senhas não coincidem. Verifique os caracteres.');
+                return;
+            }
+
+            const btn = e.target.querySelector('.btn-submit');
+            setLoading(btn, true, 'Criando conta...');
+
+            try {
+                const novoUsuario = { nome, email, senha };
+                localStorage.setItem('kash_user', JSON.stringify(novoUsuario));
+                localStorage.setItem('kash_usuario', JSON.stringify({ nome, email }));
+                localStorage.setItem('kash_user_email', email);
+                localStorage.setItem('kash_token', 'kash_local_' + Date.now());
+
+                setTimeout(() => {
+                    mostrarToast('Conta criada com sucesso! Redirecionando...');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 900);
+                }, 400);
+            } catch (error) {
+                mostrarToast('Erro ao cadastrar conta no navegador.');
+                setLoading(btn, false, 'Finalizar Cadastro');
+            }
+        });
+    </script>
+</body>
+</html>

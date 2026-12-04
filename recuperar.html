@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GuiaKash — Recuperar Acesso</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="responsive.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configurações PWA para Mobile -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#06141B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <button id="themeToggle" class="theme-btn" title="Alternar Tema">
+        <i data-lucide="sun" id="themeIcon"></i>
+    </button>
+
+    <main class="login-wrapper">
+        <div class="login-card">
+            
+            <header class="login-header animate-stagger-1">
+                <div class="logo-badge">
+                    <i data-lucide="key-round"></i>
+                </div>
+                <h1>Recuperar Acesso</h1>
+                <p id="forgotSubtitle">Insira seu e-mail cadastrado para receber o código</p>
+            </header>
+
+            <form id="forgotForm" class="login-form">
+                
+                <!-- PASSO 1: E-mail -->
+                <div class="input-group" id="groupEmail">
+                    <label for="forgotEmail">E-mail cadastrado</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="forgotEmail" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+
+                <button type="button" id="btnEnviarEmail" class="btn-submit">
+                    <span class="btn-text">Enviar Código</span>
+                    <i data-lucide="send" class="btn-icon"></i>
+                    <div class="btn-shine"></div>
+                </button>
+
+                <!-- PASSO 2: Código (Surge embaixo) -->
+                <div class="input-group" id="groupCodigo" style="display: none; margin-top: 16px;">
+                    <label for="resetCode">Código de 6 dígitos</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="hash" class="input-icon"></i>
+                        <input type="text" id="resetCode" placeholder="000000" maxlength="6" pattern="\d{6}">
+                    </div>
+                </div>
+
+                <button type="button" id="btnVerificarCodigo" class="btn-submit" style="display: none;">
+                    <span class="btn-text">Verificar Código</span>
+                    <i data-lucide="arrow-right" class="btn-icon"></i>
+                    <div class="btn-shine"></div>
+                </button>
+
+                <!-- PASSO 3: Novas Senhas -->
+                <div id="groupNovasSenhas" style="display: none;">
+                    <div class="input-group">
+                        <label for="novaSenha">Nova senha</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock" class="input-icon"></i>
+                            <input type="password" id="novaSenha" placeholder="••••••••" minlength="6">
+                            <button type="button" class="eye-btn" data-target="novaSenha" title="Mostrar/Ocultar senha">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmaSenha">Repetir nova senha</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock" class="input-icon"></i>
+                            <input type="password" id="confirmaSenha" placeholder="••••••••" minlength="6">
+                            <button type="button" class="eye-btn" data-target="confirmaSenha" title="Mostrar/Ocultar senha">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSalvarSenha" class="btn-submit">
+                        <span class="btn-text">Salvar Nova Senha</span>
+                        <i data-lucide="shield-check" class="btn-icon"></i>
+                        <div class="btn-shine"></div>
+                    </button>
+                </div>
+
+            </form>
+
+            <footer class="login-footer animate-stagger-4" style="margin-top: 24px;">
+                <p>Lembrou a senha? <a href="index.html">Voltar para o login</a></p>
+            </footer>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        lucide.createIcons();
+
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function aplicarTema(tema) {
+            document.documentElement.setAttribute('data-theme', tema);
+            localStorage.setItem('kash_theme', tema);
+            themeIcon.setAttribute('data-lucide', tema === 'dark' ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            aplicarTema(localStorage.getItem('kash_theme') || 'dark');
+        });
+
+        themeToggle.addEventListener('click', () => {
+            const atual = document.documentElement.getAttribute('data-theme');
+            aplicarTema(atual === 'dark' ? 'light' : 'dark');
+        });
+
+        document.querySelectorAll('.eye-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.getAttribute('data-target'));
+                const isPass = input.type === 'password';
+                input.type = isPass ? 'text' : 'password';
+                btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}"></i>`;
+                lucide.createIcons();
+            });
+        });
+
+        const subtitle = document.getElementById('forgotSubtitle');
+        const groupEmail = document.getElementById('groupEmail');
+        const btnEnviarEmail = document.getElementById('btnEnviarEmail');
+        const groupCodigo = document.getElementById('groupCodigo');
+        const btnVerificarCodigo = document.getElementById('btnVerificarCodigo');
+        const groupNovasSenhas = document.getElementById('groupNovasSenhas');
+
+        btnEnviarEmail.addEventListener('click', async () => {
+            const email = document.getElementById('forgotEmail').value;
+            if (!email || !email.includes('@')) {
+                mostrarToast('Insira um e-mail válido.');
+                return;
+            }
+
+            btnEnviarEmail.querySelector('.btn-text').textContent = 'Enviando...';
+            btnEnviarEmail.disabled = true;
+
+            await new Promise(r => setTimeout(r, 800));
+
+            groupEmail.style.display = 'none';
+            btnEnviarEmail.style.display = 'none';
+            groupCodigo.style.display = 'block';
+            btnVerificarCodigo.style.display = 'flex';
+            
+            subtitle.textContent = `Código de 6 dígitos enviado para ${email}`;
+            mostrarToast('Código enviado com sucesso!');
+        });
+
+        btnVerificarCodigo.addEventListener('click', async () => {
+            const codigo = document.getElementById('resetCode').value;
+            if (codigo.length < 6) {
+                mostrarToast('O código precisa ter 6 dígitos.');
+                return;
+            }
+
+            btnVerificarCodigo.querySelector('.btn-text').textContent = 'Verificando...';
+            btnVerificarCodigo.disabled = true;
+
+            await new Promise(r => setTimeout(r, 800));
+
+            groupCodigo.style.display = 'none';
+            btnVerificarCodigo.style.display = 'none';
+            groupNovasSenhas.style.display = 'block';
+            subtitle.textContent = 'Crie e confirme sua nova senha';
+            mostrarToast('Código validado com sucesso!');
+        });
+
+        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nova = document.getElementById('novaSenha').value;
+            const confirma = document.getElementById('confirmaSenha').value;
+
+            if (nova !== confirma) {
+                mostrarToast('As senhas não coincidem. Digite caracteres idênticos.');
+                return;
+            }
+
+            const btnSalvar = document.getElementById('btnSalvarSenha');
+            btnSalvar.querySelector('.btn-text').textContent = 'Salvando...';
+            btnSalvar.disabled = true;
+
+            await new Promise(r => setTimeout(r, 900));
+
+            mostrarToast('Senha alterada com sucesso! Redirecionando...');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1200);
+        });
+
+        function mostrarToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+    </script>
+</body>
+</html>

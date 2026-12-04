@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GuiaKash — Acesso Seguro</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="responsive.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configurações PWA para Mobile -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#06141B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+    <!-- Fundo Animado com Orbs Deslizantes -->
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Botão Flutuante de Alternância de Tema (Claro / Escuro) -->
+    <button id="themeToggle" class="theme-btn" title="Alternar Tema">
+        <i data-lucide="sun" id="themeIcon"></i>
+    </button>
+
+    <!-- Container Principal -->
+    <main class="login-wrapper">
+        <div class="login-card">
+            
+            <header class="login-header animate-stagger-1">
+                <div class="logo-badge">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <h1>GuiaKash</h1>
+                <p>Seu mapa financeiro diário</p>
+            </header>
+
+            <form id="loginForm" class="login-form">
+                <div class="input-group animate-stagger-2">
+                    <label for="loginEmail">E-mail</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="loginEmail" placeholder="seu@email.com" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="input-group animate-stagger-3">
+                    <label for="loginSenha">Senha</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="loginSenha" placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="eye-btn" data-target="loginSenha" title="Mostrar/Ocultar senha">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Opções alinhadas lado a lado perfeitamente -->
+                <div class="form-options animate-stagger-3">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="lembrar" checked>
+                        <span>Manter conectado</span>
+                    </label>
+                    <a href="recuperar.html" class="forgot-link">Esqueci a senha</a>
+                </div>
+
+                <button type="submit" class="btn-submit animate-stagger-4">
+                    <span class="btn-text">Entrar no GuiaKash</span>
+                    <i data-lucide="arrow-right" class="btn-icon"></i>
+                    <div class="btn-shine"></div>
+                </button>
+            </form>
+
+            <footer class="login-footer animate-stagger-4">
+                <p>Ainda não tem conta? <a href="cadastro.html">Criar conta gratuita</a></p>
+            </footer>
+
+        </div>
+    </main>
+
+    <!-- Notificação Toast Dinâmica -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        lucide.createIcons();
+
+        // Verificar sessão ativa e tema ao carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('kash_token')) {
+                window.location.href = 'dashboard.html';
+            }
+            aplicarTema(localStorage.getItem('kash_theme') || 'dark');
+        });
+
+        // Alternância de Tema (Claro / Escuro)
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function aplicarTema(tema) {
+            document.documentElement.setAttribute('data-theme', tema);
+            localStorage.setItem('kash_theme', tema);
+            themeIcon.setAttribute('data-lucide', tema === 'dark' ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const atual = document.documentElement.getAttribute('data-theme');
+            aplicarTema(atual === 'dark' ? 'light' : 'dark');
+        });
+
+        // Mostrar / Ocultar Senha
+        document.querySelectorAll('.eye-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.getAttribute('data-target'));
+                const isPass = input.type === 'password';
+                input.type = isPass ? 'text' : 'password';
+                btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}"></i>`;
+                lucide.createIcons();
+            });
+        });
+
+        // Função de Carregamento do Botão
+        function setLoading(button, isLoading, text) {
+            if (!button) return;
+            if (isLoading) {
+                button.disabled = true;
+                button.dataset.originalText = button.innerHTML;
+                button.innerHTML = `<span class="spinner"></span> ${text}`;
+            } else {
+                button.disabled = false;
+                button.innerHTML = button.dataset.originalText || text;
+            }
+        }
+
+        // Função Toast Visual
+        function mostrarToast(mensagem) {
+            let toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = mensagem;
+            toast.classList.remove('hidden');
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        // Submissão do Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn-submit');
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+            const lembrar = document.getElementById('lembrar') ? document.getElementById('lembrar').checked : true;
+
+            if (!email || !senha) {
+                mostrarToast('Preencha todos os campos.');
+                return;
+            }
+
+            setLoading(btn, true, 'Autenticando...');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Erro ao fazer login');
+                }
+
+                if (lembrar) {
+                    localStorage.setItem('kash_token', data.token);
+                    localStorage.setItem('kash_usuario', JSON.stringify(data.usuario));
+                } else {
+                    sessionStorage.setItem('kash_token', data.token);
+                    sessionStorage.setItem('kash_usuario', JSON.stringify(data.usuario));
+                }
+
+                mostrarToast('Acesso autorizado! Bem-vindo ao GuiaKash.');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+
+            } catch (error) {
+                mostrarToast(error.message);
+                setLoading(btn, false, 'Entrar no GuiaKash');
+            }
+        });
+    </script>
+</body>
+</html>

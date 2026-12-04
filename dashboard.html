@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GuiaKash — Dashboard Principal</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="cartoes.css"> 
+    <!-- Chart.js para os gráficos do Bento Grid -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="responsive.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configurações PWA para Mobile -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#06141B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+    <!-- Fundo Animado -->
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Top Bar / Cabeçalho -->
+    <header class="dashboard-header">
+        <div class="user-welcome">
+            <div class="avatar-badge">
+                <i data-lucide="user"></i>
+            </div>
+            <div>
+                <h2>Olá, Anderson</h2>
+                <p>Aqui está o resumo das suas finanças hoje</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <!-- Filtro de Mês/Ano -->
+        <div class="filter-dropdown">
+            <i data-lucide="calendar" class="icon-sm"></i>
+            <select id="mesFiltro">
+                <option value="2026-12">Dezembro 2026</option>
+                <option value="2026-11">Novembro 2026</option>
+                <option value="2026-10">Outubro 2026</option>
+                <option value="2026-09">Setembro 2026</option>
+                <option value="todos">Todos os meses</option>
+            </select>
+        </div>
+
+            <!-- Botão de Privacidade (Ocultar/Mostrar Valores) -->
+            <button id="privacyToggle" class="icon-btn" title="Ocultar / Mostrar Valores">
+                <i data-lucide="eye" id="privacyIcon"></i>
+            </button>
+
+            <!-- Botão de Tema -->
+            <button id="themeToggle" class="icon-btn" title="Alternar Tema">
+                <i data-lucide="sun" id="themeIcon"></i>
+            </button>
+
+            <!-- Botão de Sair -->
+            <button id="btnLogout" class="icon-btn logout-btn" title="Encerrar Sessão">
+                <i data-lucide="log-out"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Container Principal do Bento Grid -->
+    <main class="dashboard-container">
+        <div class="bento-grid">
+            
+            <!-- Bento Item 1: Saldo Consolidado -->
+            <div class="bento-card balance-card">
+                <div class="card-top">
+                    <span>Saldo Total Consolidado</span>
+                    <i data-lucide="wallet" class="card-icon"></i>
+                </div>
+                <h3 id="cardSaldoTotal" class="valor-censuravel" data-value="R$ 0,00">R$ 0,00</h3>
+                <div class="balance-details">
+                    <span id="cardTotalReceitas" class="positive"><i data-lucide="arrow-up-right"></i> Receitas: R$ 0,00</span>
+                    <span id="cardTotalDespesas" class="negative"><i data-lucide="arrow-down-right"></i> Despesas: R$ 0,00</span>
+                </div>
+            </div>
+
+            <!-- Bento Item 2: Fatura / Cartão de Crédito -->
+            <div class="bento-card">
+                <div class="card-top">
+                    <span>Fatura Atual (Cartões)</span>
+                    <i data-lucide="credit-card" class="card-icon"></i>
+                </div>
+                <h3 id="cardFaturaAtual" class="valor-censuravel" data-value="R$ 0,00">R$ 0,00</h3>
+                <div class="progress-bar-container">
+                    <div class="progress-info">
+                        <span id="cardLimiteTexto">Limite utilizado (0%)</span>
+                        <span id="cardLimiteTotal" class="valor-censuravel" data-value="R$ 0,00">R$ 0,00 total</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="cardBarraProgresso" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Item 3: Caixinhas / Metas de Economia -->
+            <div class="bento-card">
+                <div class="card-top">
+                    <span>Caixinha / Reserva</span>
+                    <i data-lucide="piggy-bank" class="card-icon"></i>
+                </div>
+                <h3 id="cardCaixinhaValor" class="valor-censuravel" data-value="R$ 0,00">R$ 0,00</h3>
+                <p id="cardCaixinhaMeta" class="card-subtitle">Meta: Nenhuma definida (0% concluído)</p>
+                <div class="progress-bar">
+                    <div id="cardCaixinhaProgresso" class="progress-fill success" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Bento Item 4: Gráfico Principal (Receitas vs Despesas) -->
+            <div class="bento-card span-2 chart-card">
+                <div class="card-top">
+                    <span>Fluxo de Caixa Mensal</span>
+                    <div class="chart-legend">
+                        <span class="dot receita"></span> Receitas
+                        <span class="dot despesa"></span> Despesas
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="cashflowChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Bento Item 5: Acesso Rápido / Ações -->
+            <div class="bento-card actions-card">
+                <div class="card-top">
+                    <span>Ações Rápidas</span>
+                    <i data-lucide="zap" class="card-icon"></i>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="action-btn" data-action="despesa"><i data-lucide="plus-circle"></i> Nova Despesa</button>
+                    <button type="button" class="action-btn" data-action="receita"><i data-lucide="arrow-down-circle"></i> Nova Receita</button>
+                    <button type="button" class="action-btn" data-action="worth-it"><i data-lucide="calculator"></i> Valendo a Pena?</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Barra Flutuante Mobile / Desktop -->
+    <nav class="floating-dock">
+        <div class="dock-group-left">
+            <a href="dashboard.html" class="dock-item active" title="Início">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Início</span>
+            </a>
+            <a href="extrato.html" class="dock-item" title="Transações">
+                <i data-lucide="receipt"></i>
+                <span>Extrato</span>
+            </a>
+        </div>
+
+        <a href="#" class="center-action" title="Adicionar">
+            <i data-lucide="plus"></i>
+        </a>
+
+        <div class="dock-group-right">
+            <a href="cartoes.html" class="dock-item" title="Cartões">
+                <i data-lucide="credit-card"></i>
+                <span>Cartões</span>
+            </a>
+            <a href="metas.html" class="dock-item" title="Metas">
+                <i data-lucide="target"></i>
+                <span>Metas</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Modal de Nova Transação -->
+    <div id="transactionModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Nova Transação</h3>
+                <button type="button" id="closeModalBtn" class="icon-btn" title="Fechar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <!-- Abas Receita / Despesa -->
+            <div class="transaction-tabs">
+                <button type="button" class="tab-btn active" data-type="despesa">Despesa</button>
+                <button type="button" class="tab-btn" data-type="receita">Receita</button>
+            </div>
+
+            <form id="transactionForm" class="login-form">
+                <input type="hidden" id="transType" value="despesa">
+
+                <div class="input-group">
+                    <label for="transValor">Valor (R$)</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="dollar-sign" class="input-icon"></i>
+                        <input type="number" id="transValor" step="0.01" placeholder="0,00" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="transDescricao">Descrição</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="file-text" class="input-icon"></i>
+                        <input type="text" id="transDescricao" placeholder="Ex: Mercado, Salário..." required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="transCategoria">Categoria</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="tag" class="input-icon"></i>
+                        <select id="transCategoria" class="select-styled" required>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Lazer">Lazer</option>
+                            <option value="Contas">Contas</option>
+                            <option value="Salário">Salário</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="transFormaPagamento">Forma de Pagamento</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="credit-card" class="input-icon"></i>
+                        <select id="transFormaPagamento" class="select-styled" required>
+                            <option value="pix">Pix</option>
+                            <option value="dinheiro">Dinheiro</option>
+                            <option value="debito">Cartão de Débito</option>
+                            <option value="credito">Cartão de Crédito</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Container Dinâmico para Selecionar o Cartão Específico -->
+                <div class="input-group hidden" id="grupoCartaoEspecifico">
+                    <label for="transCartaoId">Escolha o Cartão</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="credit-card" class="input-icon"></i>
+                        <select id="transCartaoId" class="select-styled">
+                            <!-- Preenchido via JavaScript -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Container Dinâmico para Parcelamento no Crédito -->
+                <div class="input-group hidden" id="grupoParcelasCartao">
+                    <label for="transParcelas">Parcelamento</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="layers" class="input-icon"></i>
+                        <select id="transParcelas" class="select-styled">
+                            <option value="1">À vista (1x)</option>
+                            <option value="2">2x</option>
+                            <option value="3">3x</option>
+                            <option value="4">4x</option>
+                            <option value="5">5x</option>
+                            <option value="6">6x</option>
+                            <option value="8">8x</option>
+                            <option value="10">10x</option>
+                            <option value="12">12x</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="transData">Data</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="calendar" class="input-icon"></i>
+                        <input type="date" id="transData" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <span class="btn-text">Salvar Transação</span>
+                    <i data-lucide="check" class="btn-icon"></i>
+                    <div class="btn-shine"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Valendo a Pena? (Worth It?) -->
+    <div id="worthItModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="calculator" style="color: var(--ok-text);"></i>
+                    <h2>Valendo a Pena?</h2>
+                </div>
+                <button type="button" id="closeWorthModalBtn" class="icon-btn" title="Fechar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 16px;">
+                Descubra quantas horas da sua vida este item realmente custa
+            </p>
+
+            <form id="worthItForm" class="modal-form">
+                <div class="input-group">
+                    <label for="worthItem">O que você quer comprar?</label>
+                    <input type="text" id="worthItem" placeholder="Ex: Fone Bluetooth, Tênis..." required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="input-group">
+                        <label for="worthValor">Preço do Item (R$)</label>
+                        <input type="number" id="worthValor" step="0.01" placeholder="250,00" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="worthRenda">Sua Renda Mensal (R$)</label>
+                        <input type="number" id="worthRenda" step="0.01" placeholder="2500,00" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="worthHoras">Horas trabalhadas por mês (Padrão: 176h)</label>
+                    <input type="number" id="worthHoras" value="176" min="1" max="744">
+                </div>
+
+                <button type="submit" class="btn-submit" style="margin-top: 8px;">
+                    <span class="btn-text">Calcular Tempo de Vida</span>
+                    <i data-lucide="sparkles"></i>
+                </button>
+            </form>
+
+            <!-- Área de Resultado -->
+            <div id="worthResultBox" class="hidden" style="margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary);">
+                    <span>Valor da sua hora:</span>
+                    <strong id="resValorHora" style="color: var(--text-primary);">R$ 0,00</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary);">
+                    <span>Custo em tempo:</span>
+                    <strong id="resHoras" style="color: var(--text-primary);">0 horas</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem; color: var(--text-secondary);">
+                    <span>Equivalente a:</span>
+                    <strong id="resDias" style="color: var(--text-primary);">0 dias</strong>
+                </div>
+
+                <p id="resVeredito" style="font-size: 0.95rem; line-height: 1.5; padding-top: 10px; border-top: 1px solid var(--border-color); margin-bottom: 14px;"></p>
+
+                <button type="button" id="btnConverterDespesa" class="action-btn" style="width: 100%; justify-content: center; background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border);">
+                    <i data-lucide="shopping-bag"></i> Decidi comprar (Lançar Despesa)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

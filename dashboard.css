@@ -1,0 +1,590 @@
+/* =========================================
+   CORES DE STATUS (verde / vermelho) POR TEMA
+   Usadas em todas as telas internas
+   ========================================= */
+:root[data-theme="dark"] {
+    --ok-text: #4ade80;
+    --ok-bg: rgba(74, 222, 128, 0.14);
+    --ok-border: rgba(74, 222, 128, 0.38);
+    --danger-text: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.14);
+    --danger-border: rgba(248, 113, 113, 0.4);
+}
+
+:root[data-theme="light"] {
+    --ok-text: #166534;
+    --ok-bg: rgba(22, 163, 74, 0.14);
+    --ok-border: rgba(22, 101, 52, 0.45);
+    --danger-text: #b91c1c;
+    --danger-bg: rgba(185, 28, 28, 0.1);
+    --danger-border: rgba(185, 28, 28, 0.4);
+}
+
+/* =========================================
+   DASHBOARD & BENTO GRID LAYOUT
+   ========================================= */
+body {
+    overflow-y: auto;
+    display: block;
+}
+
+.dashboard-header {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    margin: 0;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.user-welcome {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar-badge {
+    width: 44px;
+    height: 44px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-welcome h2 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-welcome p {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-dropdown {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    padding: 8px 14px;
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.filter-dropdown select {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    outline: none;
+    cursor: pointer;
+}
+
+.icon-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.icon-btn:hover {
+    border-color: var(--border-focus);
+    transform: translateY(-2px);
+}
+
+.logout-btn:hover {
+    color: #ff5c5c;
+    border-color: #ff5c5c;
+}
+
+/* =========================================
+   BENTO GRID DESIGN
+   ========================================= */
+.dashboard-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 20px 100px;
+}
+
+.bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.bento-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--shadow-glow);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-focus);
+}
+
+.bento-card.span-2 {
+    grid-column: span 2;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.card-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+}
+
+.bento-card h3 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+
+.balance-details {
+    display: flex;
+    gap: 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.positive { color: var(--ok-text); display: flex; align-items: center; gap: 4px; }
+.negative { color: var(--danger-text); display: flex; align-items: center; gap: 4px; }
+
+/* Barras de Progresso */
+.progress-bar-container {
+    margin-top: 10px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-input);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--btn-bg);
+    border-radius: 4px;
+    transition: width 0.8s ease;
+}
+
+.progress-fill.success {
+    background: var(--ok-text);
+}
+
+.card-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+/* Gráficos */
+.chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.dot.receita { background: #4ade80; }
+.dot.despesa { background: #f87171; }
+
+.chart-wrapper {
+    position: relative;
+    height: 200px;
+    width: 100%;
+}
+
+/* Ações Rápidas */
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.action-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+}
+
+
+/* =========================================
+   BOTTOM FLOATING DOCK
+   ========================================= */
+
+.floating-dock {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border: 1px solid var(--border-color);
+    padding: 10px 16px;
+    border-radius: 40px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr);
+    align-items: center;
+
+    width: 440px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    z-index: 100;
+}
+
+/* Grupo da esquerda */
+.dock-group-left {
+    grid-column: 1;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    width: 100%;
+}
+
+/* Grupo da direita */
+.dock-group-right {
+    grid-column: 3;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    width: 100%;
+}
+
+/* Itens do menu */
+.dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    color: var(--text-secondary);
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    transition: color 0.2s, transform 0.2s;
+}
+
+.dock-item i {
+    width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dock-item:hover,
+.dock-item.active {
+    color: var(--text-primary);
+    transform: translateY(0px);
+}
+
+/* Botão central */
+.center-action {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    background: var(--btn-bg);
+    color: var(--btn-text) !important;
+
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    text-decoration: none;
+    z-index: 2;
+}
+
+.center-action:hover {
+    transform: translate(-50%, -55%) scale(1.05);
+}
+
+.center-action i {
+    width: 26px;
+    height: 26px;
+}
+
+
+/* Correção do alinhamento vertical dos menus */
+.dock-group-left,
+.dock-group-right {
+    height: 52px;
+    align-items: center;
+    transform: translateY(2px);
+}
+
+.dock-item {
+    height: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.center-action {
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* =========================================
+   MODAL DE TRANSAÇÕES
+   ========================================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 20, 27, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(25px);
+    border: 1px solid var(--border-color);
+    border-radius: 28px;
+    padding: 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--shadow-glow);
+    animation: modalScale 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalScale {
+    from { opacity: 0; transform: scale(0.92) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* Abas de Alternância (Despesa / Receita) */
+.transaction-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tab-btn i {
+    width: 16px;
+    height: 16px;
+}
+
+.tab-btn.active[data-type="despesa"] {
+    background: #f87171;
+    color: #06141B;
+}
+
+.tab-btn.active[data-type="receita"] {
+    background: #4ade80;
+    color: #06141B;
+}
+
+/* Estilo para o select dentro do input-wrapper */
+.select-styled {
+    width: 100%;
+    padding: 14px 14px 14px 44px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 15px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.select-styled option {
+    background: var(--bg-main);
+    color: var(--text-primary);
+}
+
+/* =========================================
+   AJUSTES DO MODAL "VALENDO A PENA?"
+   ========================================= */
+.worth-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.modal-form input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.modal-form input:focus {
+    border-color: var(--border-focus);
+}
+
+.worth-result-card {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+}
+
+.worth-result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.worth-result-row strong {
+    color: var(--text-primary);
+}
+
+.worth-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: 12px 0;
+}
+
+.hidden {
+    display: none !important;
+}

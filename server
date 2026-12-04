@@ -1,0 +1,4 @@
+mkdir kash-server && cd kash-server
+npm init -y
+npm install express mysql2 cors dotenv bcrypt jsonwebtoken
+

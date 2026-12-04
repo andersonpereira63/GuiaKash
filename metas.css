@@ -1,0 +1,115 @@
+/* =========================================
+   ESTILOS DE METAS & CAIXINHAS
+   ========================================= */
+.metas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+}
+
+.meta-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--shadow-glow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.meta-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-focus);
+}
+
+.meta-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.meta-title h4 {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.meta-title span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.meta-values {
+    margin-bottom: 16px;
+}
+
+.meta-values .current {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.meta-values .target {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.meta-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--bg-input);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.meta-progress-fill {
+    height: 100%;
+    background: var(--ok-text);
+    border-radius: 5px;
+    transition: width 0.8s ease;
+}
+
+.meta-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-deposit {
+    flex: 1;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    padding: 11px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s;
+}
+
+.btn-deposit:hover {
+    background: var(--btn-hover);
+}
+
+.btn-delete-meta {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--danger-text);
+    padding: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-delete-meta:hover {
+    background: var(--danger-bg);
+}
