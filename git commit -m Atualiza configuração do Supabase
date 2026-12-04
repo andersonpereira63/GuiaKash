@@ -1,0 +1,395 @@
+[1mdiff --git a/supabase-config.js b/supabase-config.js[m
+[1mindex 149ba3f..1e52319 100644[m
+[1m--- a/supabase-config.js[m
+[1m+++ b/supabase-config.js[m
+[36m@@ -1,67 +1,326 @@[m
+[31m-// Configuração do Cliente Supabase[m
+[31m-const SUPABASE_URL = 'https://gjtwlfgyqzsywpqcwfck.supabase.co/rest/v1/';[m
+[31m-const SUPABASE_KEY = 'sb_publishable_LNCdf8ki_Nqd3cM0OvBDag_q1n73bW7';[m
+[31m-[m
+[31m-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);[m
+[31m-[m
+[31m-function getUserId() {[m
+[31m-    return localStorage.getItem('kash_user_email') || 'anderson_kash';[m
+[31m-}[m
+[31m-[m
+[31m-// 1. Seta os dados da nuvem para o localStorage ao abrir o app[m
+[31m-async function sincronizarNuvemParaLocal() {[m
+[31m-    const userId = getUserId();[m
+[31m-[m
+[31m-    // Sincronizar Transações[m
+[31m-    const { data: transacoes } = await supabaseClient.from('transacoes').select('*').eq('user_id', userId);[m
+[31m-    if (transacoes && transacoes.length > 0) {[m
+[31m-        const formatadas = transacoes.map(t => ({[m
+[31m-            id: Number(t.id),[m
+[31m-            tipo: t.tipo,[m
+[31m-            valor: Number(t.valor),[m
+[31m-            descricao: t.descricao,[m
+[31m-            categoria: t.categoria,[m
+[31m-            formaPagamento: t.forma_pagamento,[m
+[31m-            cartaoId: t.cartao_id,[m
+[31m-            data: t.data[m
+[31m-        }));[m
+[31m-        localStorage.setItem('kash_transacoes', JSON.stringify(formatadas));[m
+[32m+[m[32m(function () {[m
+[32m+[m[32m    const RAW_SUPABASE_URL = "https://iekvgfbxzhxnjnfoxxrx.supabase.co/rest/v1/";[m
+[32m+[m[32m    const SUPABASE_URL = RAW_SUPABASE_URL.replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");[m
+[32m+[m[32m    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yEN19zKeFq-3BoQL0Qd2iA_QYLw_7Nt";[m
+[32m+[m
+[32m+[m[32m    window.GUIAKASH_SUPABASE_CONFIG = {[m
+[32m+[m[32m        url: SUPABASE_URL,[m
+[32m+[m[32m        publishableKey: SUPABASE_PUBLISHABLE_KEY[m
+[32m+[m[32m    };[m
+[32m+[m
+[32m+[m[32m    let client = null;[m
+[32m+[m
+[32m+[m[32m    function getClient() {[m
+[32m+[m[32m        if (client) return client;[m
+[32m+[m[32m        if (window.supabase && typeof window.supabase.createClient === "function") {[m
+[32m+[m[32m            client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {[m
+[32m+[m[32m                auth: {[m
+[32m+[m[32m                    persistSession: true,[m
+[32m+[m[32m                    autoRefreshToken: true,[m
+[32m+[m[32m                    detectSessionInUrl: true[m
+[32m+[m[32m                }[m
+[32m+[m[32m            });[m
+[32m+[m[32m            return client;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return null;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function getCurrentUser() {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        if (!sb) return null;[m
+[32m+[m[32m        const { data, error } = await sb.auth.getUser();[m
+[32m+[m[32m        if (error || !data || !data.user) return null;[m
+[32m+[m[32m        return data.user;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function signUpUsuario({ nome, email, senha }) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        if (!sb) throw new Error("SDK do Supabase não carregado.");[m
+[32m+[m
+[32m+[m[32m        const emailLimpo = String(email || "").trim().toLowerCase();[m
+[32m+[m[32m        const nomeLimpo = String(nome || "").trim();[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb.auth.signUp({[m
+[32m+[m[32m            email: emailLimpo,[m
+[32m+[m[32m            password: senha,[m
+[32m+[m[32m            options: {[m
+[32m+[m[32m                data: { nome: nomeLimpo }[m
+[32m+[m[32m            }[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m
+[32m+[m[32m        if (data && data.user) {[m
+[32m+[m[32m            await sb.from("usuarios").upsert({[m
+[32m+[m[32m                id: data.user.id,[m
+[32m+[m[32m                nome: nomeLimpo || emailLimpo.split("@")[0],[m
+[32m+[m[32m                email: emailLimpo,[m
+[32m+[m[32m                ultimo_login: new Date().toISOString(),[m
+[32m+[m[32m                atualizado_em: new Date().toISOString()[m
+[32m+[m[32m            }, { onConflict: "id" });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return data;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function signInUsuario({ email, senha, manterConectado = true }) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        if (!sb) throw new Error("SDK do Supabase não carregado.");[m
+[32m+[m
+[32m+[m[32m        const emailLimpo = String(email || "").trim().toLowerCase();[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb.auth.signInWithPassword({[m
+[32m+[m[32m            email: emailLimpo,[m
+[32m+[m[32m            password: senha[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m
+[32m+[m[32m        if (data && data.user) {[m
+[32m+[m[32m            await sb.from("usuarios").upsert({[m
+[32m+[m[32m                id: data.user.id,[m
+[32m+[m[32m                nome: data.user.user_metadata?.nome || emailLimpo.split("@")[0],[m
+[32m+[m[32m                email: emailLimpo,[m
+[32m+[m[32m                manter_conectado: Boolean(manterConectado),[m
+[32m+[m[32m                ultimo_login: new Date().toISOString(),[m
+[32m+[m[32m                atualizado_em: new Date().toISOString()[m
+[32m+[m[32m            }, { onConflict: "id" });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return data;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function signOutUsuario() {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        if (!sb) return;[m
+[32m+[m[32m        const { error } = await sb.auth.signOut();[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function enviarRecuperacaoSenha(email, redirectTo) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        if (!sb) throw new Error("SDK do Supabase não carregado.");[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb.auth.resetPasswordForEmail([m
+[32m+[m[32m            String(email || "").trim().toLowerCase(),[m
+[32m+[m[32m            { redirectTo: redirectTo || window.location.origin + "/recuperar.html" }[m
+[32m+[m[32m        );[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return data;[m
+     }[m
+ [m
+[31m-    // Sincronizar Cartões[m
+[31m-    const { data: cartoes } = await supabaseClient.from('cartoes').select('*').eq('user_id', userId);[m
+[31m-    if (cartoes && cartoes.length > 0) {[m
+[31m-        localStorage.setItem('kash_cartoes', JSON.stringify(cartoes));[m
+[32m+[m[32m    async function atualizarNovaSenha(novaSenha) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        if (!sb) throw new Error("SDK do Supabase não carregado.");[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb.auth.updateUser({ password: novaSenha });[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return data;[m
+     }[m
+ [m
+[31m-    // Sincronizar Metas[m
+[31m-    const { data: metas } = await supabaseClient.from('metas').select('*').eq('user_id', userId);[m
+[31m-    if (metas && metas.length > 0) {[m
+[31m-        const metasFormatadas = metas.map(m => ({[m
+[31m-            id: Number(m.id),[m
+[31m-            nome: m.nome,[m
+[31m-            valorAtual: Number(m.valor_atual),[m
+[31m-            metaTotal: Number(m.meta_total)[m
+[31m-        }));[m
+[31m-        localStorage.setItem('kash_metas', JSON.stringify(metasFormatadas));[m
+[32m+[m[32m    async function salvarPreferenciasUsuario(preferencias = {}) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const payload = {[m
+[32m+[m[32m            id: user.id,[m
+[32m+[m[32m            email: user.email,[m
+[32m+[m[32m            atualizado_em: new Date().toISOString()[m
+[32m+[m[32m        };[m
+[32m+[m
+[32m+[m[32m        if (preferencias.nome !== undefined) payload.nome = preferencias.nome;[m
+[32m+[m[32m        if (preferencias.tema_preferido !== undefined) payload.tema_preferido = preferencias.tema_preferido;[m
+[32m+[m[32m        if (preferencias.mes_filtro !== undefined) payload.mes_filtro = preferencias.mes_filtro;[m
+[32m+[m[32m        if (preferencias.manter_conectado !== undefined) payload.manter_conectado = preferencias.manter_conectado;[m
+[32m+[m[32m        if (preferencias.modo_privacidade !== undefined) payload.modo_privacidade = preferencias.modo_privacidade;[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb[m
+[32m+[m[32m            .from("usuarios")[m
+[32m+[m[32m            .upsert(payload, { onConflict: "id" })[m
+[32m+[m[32m            .select()[m
+[32m+[m[32m            .single();[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return data;[m
+     }[m
+[31m-}[m
+[31m-[m
+[31m-// 2. Funções auxiliares para salvar na nuvem em tempo real[m
+[31m-async function salvarTransacaoNuvem(t) {[m
+[31m-    await supabaseClient.from('transacoes').upsert({[m
+[31m-        id: t.id,[m
+[31m-        user_id: getUserId(),[m
+[31m-        tipo: t.tipo,[m
+[31m-        valor: t.valor,[m
+[31m-        descricao: t.descricao,[m
+[31m-        categoria: t.categoria,[m
+[31m-        forma_pagamento: t.formaPagamento,[m
+[31m-        cartao_id: t.cartaoId || null,[m
+[31m-        data: t.data[m
+[31m-    });[m
+[31m-}[m
+[31m-[m
+[31m-async function excluirTransacaoNuvem(id) {[m
+[31m-    await supabaseClient.from('transacoes').delete().eq('id', id);[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m
+[32m+[m[32m    async function carregarDadosUsuario() {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const [perfilRes, cartoesRes, transacoesRes, metasRes] = await Promise.all([[m
+[32m+[m[32m            sb.from("usuarios").select("*").eq("id", user.id).maybeSingle(),[m
+[32m+[m[32m            sb.from("cartoes").select("*").eq("user_id", user.id).order("criado_em", { ascending: false }),[m
+[32m+[m[32m            sb.from("transacoes").select("*").eq("user_id", user.id).order("data", { ascending: false }),[m
+[32m+[m[32m            sb.from("metas").select("*").eq("user_id", user.id).order("criado_em", { ascending: false })[m
+[32m+[m[32m        ]);[m
+[32m+[m
+[32m+[m[32m        if (perfilRes.error) throw perfilRes.error;[m
+[32m+[m[32m        if (cartoesRes.error) throw cartoesRes.error;[m
+[32m+[m[32m        if (transacoesRes.error) throw transacoesRes.error;[m
+[32m+[m[32m        if (metasRes.error) throw metasRes.error;[m
+[32m+[m
+[32m+[m[32m        return {[m
+[32m+[m[32m            user,[m
+[32m+[m[32m            perfil: perfilRes.data || null,[m
+[32m+[m[32m            cartoes: cartoesRes.data || [],[m
+[32m+[m[32m            transacoes: transacoesRes.data || [],[m
+[32m+[m[32m            metas: metasRes.data || [][m
+[32m+[m[32m        };[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function salvarCartao(cartao) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const payload = {[m
+[32m+[m[32m            id: Number(cartao.id || Date.now()),[m
+[32m+[m[32m            user_id: user.id,[m
+[32m+[m[32m            nome: String(cartao.nome || "").trim(),[m
+[32m+[m[32m            limite: Number(cartao.limite || 0),[m
+[32m+[m[32m            atual: Number(cartao.atual || 0),[m
+[32m+[m[32m            fechamento: Number(cartao.fechamento || 1),[m
+[32m+[m[32m            vencimento: Number(cartao.vencimento || 10),[m
+[32m+[m[32m            cor: String(cartao.cor || "#1e293b"),[m
+[32m+[m[32m            atualizado_em: new Date().toISOString()[m
+[32m+[m[32m        };[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb[m
+[32m+[m[32m            .from("cartoes")[m
+[32m+[m[32m            .upsert(payload, { onConflict: "id" })[m
+[32m+[m[32m            .select()[m
+[32m+[m[32m            .single();[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return data;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function excluirCartao(id) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const { error } = await sb[m
+[32m+[m[32m            .from("cartoes")[m
+[32m+[m[32m            .delete()[m
+[32m+[m[32m            .eq("id", Number(id))[m
+[32m+[m[32m            .eq("user_id", user.id);[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return true;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function salvarTransacao(tx) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const parcelas = Math.max(1, Number(tx.parcelas || 1));[m
+[32m+[m[32m        const valorTotal = Number(tx.valorTotal ?? tx.valor_total ?? tx.valor ?? 0);[m
+[32m+[m[32m        const valorParcela = Number(tx.valorParcela ?? tx.valor_parcela ?? (valorTotal / parcelas));[m
+[32m+[m[32m        const valorAtual = Number(tx.valor ?? valorParcela);[m
+[32m+[m
+[32m+[m[32m        const payload = {[m
+[32m+[m[32m            id: Number(tx.id || Date.now()),[m
+[32m+[m[32m            user_id: user.id,[m
+[32m+[m[32m            tipo: tx.tipo === "receita" ? "receita" : "despesa",[m
+[32m+[m[32m            valor: valorAtual,[m
+[32m+[m[32m            valor_total: valorTotal,[m
+[32m+[m[32m            parcelas: parcelas,[m
+[32m+[m[32m            parcelas_pagas: Math.max(0, Number(tx.parcelasPagas ?? tx.parcelas_pagas ?? 0)),[m
+[32m+[m[32m            valor_parcela: valorParcela,[m
+[32m+[m[32m            quitada: Boolean(tx.quitada),[m
+[32m+[m[32m            descricao: String(tx.descricao || "").trim(),[m
+[32m+[m[32m            categoria: String(tx.categoria || "Outros").trim(),[m
+[32m+[m[32m            forma_pagamento: String(tx.formaPagamento ?? tx.forma_pagamento ?? "pix").toLowerCase(),[m
+[32m+[m[32m            cartao_id: (tx.cartaoId ?? tx.cartao_id) ? String(tx.cartaoId ?? tx.cartao_id) : null,[m
+[32m+[m[32m            data: String(tx.data || new Date().toISOString().slice(0, 10)),[m
+[32m+[m[32m            atualizado_em: new Date().toISOString()[m
+[32m+[m[32m        };[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb[m
+[32m+[m[32m            .from("transacoes")[m
+[32m+[m[32m            .upsert(payload, { onConflict: "id" })[m
+[32m+[m[32m            .select()[m
+[32m+[m[32m            .single();[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return data;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function excluirTransacao(id) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const { error } = await sb[m
+[32m+[m[32m            .from("transacoes")[m
+[32m+[m[32m            .delete()[m
+[32m+[m[32m            .eq("id", Number(id))[m
+[32m+[m[32m            .eq("user_id", user.id);[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return true;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function salvarMeta(meta) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const payload = {[m
+[32m+[m[32m            id: Number(meta.id || Date.now()),[m
+[32m+[m[32m            user_id: user.id,[m
+[32m+[m[32m            titulo: String(meta.titulo ?? meta.nome ?? "").trim(),[m
+[32m+[m[32m            alvo: Number(meta.alvo ?? meta.meta_total ?? meta.metaTotal ?? 0),[m
+[32m+[m[32m            atual: Number(meta.atual ?? meta.valor_atual ?? meta.valorAtual ?? 0),[m
+[32m+[m[32m            prazo: meta.prazo || null,[m
+[32m+[m[32m            atualizado_em: new Date().toISOString()[m
+[32m+[m[32m        };[m
+[32m+[m
+[32m+[m[32m        const { data, error } = await sb[m
+[32m+[m[32m            .from("metas")[m
+[32m+[m[32m            .upsert(payload, { onConflict: "id" })[m
+[32m+[m[32m            .select()[m
+[32m+[m[32m            .single();[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return data;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    async function excluirMeta(id) {[m
+[32m+[m[32m        const sb = getClient();[m
+[32m+[m[32m        const user = await getCurrentUser();[m
+[32m+[m[32m        if (!sb || !user) return null;[m
+[32m+[m
+[32m+[m[32m        const { error } = await sb[m
+[32m+[m[32m            .from("metas")[m
+[32m+[m[32m            .delete()[m
+[32m+[m[32m            .eq("id", Number(id))[m
+[32m+[m[32m            .eq("user_id", user.id);[m
+[32m+[m
+[32m+[m[32m        if (error) throw error;[m
+[32m+[m[32m        return true;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    window.GuiaKashSupabase = {[m
+[32m+[m[32m        getClient,[m
+[32m+[m[32m        getCurrentUser,[m
+[32m+[m[32m        signUpUsuario,[m
+[32m+[m[32m        signInUsuario,[m
+[32m+[m[32m        signOutUsuario,[m
+[32m+[m[32m        enviarRecuperacaoSenha,[m
+[32m+[m[32m        atualizarNovaSenha,[m
+[32m+[m[32m        salvarPreferenciasUsuario,[m
+[32m+[m[32m        carregarDadosUsuario,[m
+[32m+[m[32m        salvarCartao,[m
+[32m+[m[32m        excluirCartao,[m
+[32m+[m[32m        salvarTransacao,[m
+[32m+[m[32m        excluirTransacao,[m
+[32m+[m[32m        salvarMeta,[m
+[32m+[m[32m        excluirMeta[m
+[32m+[m[32m    };[m
+[32m+[m[32m})();[m
+\ No newline at end of file[m
